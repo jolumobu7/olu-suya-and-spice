@@ -96,9 +96,9 @@ function paintSummary() {
   if (isDelivery()) {
     delLine = {
       idle: `<tr><td>Uber delivery</td><td class="mute">add your address</td></tr>`,
-      off: `<tr><td>Uber delivery</td><td class="mute">Olu adds it when she confirms</td></tr>`,
+      off: `<tr><td>Uber delivery</td><td class="mute">Olu adds the Uber price when she confirms</td></tr>`,
       checking: `<tr><td>Uber delivery</td><td class="mute">working it out...</td></tr>`,
-      ok: `<tr><td>Uber delivery (${del.miles} mi)</td><td>${money(fee)}</td></tr>`,
+      ok: `<tr><td>Uber delivery, estimated (${del.miles} mi)</td><td>about ${money(fee)}</td></tr>`,
       far: `<tr><td>Uber delivery</td><td class="warn">${del.miles} mi is past our ${DEL.maxMiles}-mile area. Choose pickup or call.</td></tr>`,
       fail: `<tr><td>Uber delivery</td><td class="mute">couldn't find that address, Olu will add the fee</td></tr>`
     }[del.status];
@@ -107,8 +107,8 @@ function paintSummary() {
     ? `<b>Your order</b><table class="tot"><tbody>
         ${list.map(i => `<tr><td>${i.qty} &times; ${esc(i.name)}</td><td>${money(i.qty * i.price)}</td></tr>`).join("")}
         <tr class="sub"><td>Food</td><td>${money(sub)}</td></tr>${delLine}
-        <tr class="grand"><td>Total</td><td>${money(sub + fee)}</td></tr></tbody></table>
-       <p class="hint">You won't be charged until Olu confirms your order.</p>`
+        <tr class="grand"><td>${isDelivery() ? "Estimated total" : "Total"}</td><td>${money(sub + fee)}</td></tr></tbody></table>
+       <p class="hint">${isDelivery() ? "Delivery is by Uber, so Olu checks the exact Uber price and confirms your final total before you pay." : "You won't be charged until Olu confirms your order."}</p>`
     : `<b>Your order</b><span class="none">Nothing yet. Tap + next to any dish.</span>`;
   const bar = $("bar");
   bar.hidden = !c; $("barTxt").textContent = `${c} ${c === 1 ? "item" : "items"} · ${money(sub + fee)}`;
@@ -149,7 +149,7 @@ function summary(o) {
   if (o.email) out.push(`Email: ${o.email}`);
   out.push("Food:", ...o.items.map(i => `  ${i.qty} x ${i.name} = ${money(i.qty * i.price)}`));
   out.push(`Food total: ${money(o.subtotal)}`);
-  if (o.method === "delivery") out.push(o.deliveryFee ? `Uber delivery (${o.deliveryMiles} mi): ${money(o.deliveryFee)}` : "Uber delivery: fee to be added by Olu");
+  if (o.method === "delivery") out.push(o.deliveryFee ? `Uber delivery estimate (${o.deliveryMiles} mi): about ${money(o.deliveryFee)}` : "Uber delivery: fee to be added by Olu");
   out.push(`Estimated total: ${money(o.estTotal)}`);
   if (o.date) out.push(`When: ${new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${o.time ? " at " + fmtTime(o.time) : ""}`);
   if (o.people) out.push(`People: ${o.people}`);

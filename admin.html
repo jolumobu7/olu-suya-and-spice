@@ -214,9 +214,12 @@ if (!isConfigured) {
         ${o.email ? `<a class="btn o" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Your Olu Suya and Spice order")}&body=${encodeURIComponent(sent)}">Email</a>` : ""}
         <button class="btn o ${o.email ? "" : "wide"}" data-act="dismiss">Close</button></div></div>`;
     else if (panel === "confirm") body = `<div class="box">
+        ${o.method !== "pickup" ? `<label for="df-${id}">Uber delivery price</label>
+        <div class="money"><span aria-hidden="true">$</span><input id="df-${id}" inputmode="decimal" placeholder="0" value="${typeof o.deliveryFee === "number" && o.deliveryFee ? esc(o.deliveryFee) : ""}" data-food="${typeof o.subtotal === "number" ? esc(o.subtotal) : ""}" aria-describedby="dfh-${id}"></div>
+        <p class="mute" id="dfh-${id}" style="font-size:14px;margin:6px 0 14px">${o.deliveryFee ? `Website estimate: ${esc(money(o.deliveryFee))}${o.deliveryMiles ? ` for ${esc(o.deliveryMiles)} mi` : ""}. ` : ""}Check the real price in the Uber app and type it here.${o.address ? ` Address: ${esc(o.address)}` : ""}</p>` : ""}
         <label for="pr-${id}">Total price</label>
         <div class="money"><span aria-hidden="true">$</span><input id="pr-${id}" inputmode="decimal" placeholder="0" value="${typeof o.total === "number" ? esc(o.total) : typeof o.estTotal === "number" && o.estTotal ? esc(o.estTotal) : ""}" aria-describedby="prh-${id}"></div>
-        <p class="mute" id="prh-${id}" style="font-size:14px;margin:6px 0 14px">Filled in from the menu prices${o.method !== "pickup" && !o.deliveryFee ? " (add the delivery fee)" : ""}. Change it if you need to.</p>
+        <p class="mute" id="prh-${id}" style="font-size:14px;margin:6px 0 14px">${typeof o.subtotal === "number" ? `Food ${esc(money(o.subtotal))}${o.method !== "pickup" ? " + Uber delivery" : ""}. ` : ""}Updates by itself. Change it if you need to.</p>
         <label for="ms-${id}">Message to ${esc(first(o))}<textarea id="ms-${id}">${esc(o.status === "pending" ? `Your order is confirmed${o.date ? " for " + fmtDate(o.date, o.time) : ""}. Thank you!` : "Here is your updated total.")}</textarea></label>
         <div class="acts"><button class="btn g" data-act="confirm">${o.status === "pending" ? "Confirm order" : "Save price"}</button><button class="btn o" data-act="close">Cancel</button></div></div>`;
     else if (panel === "decline") body = `<div class="box">
@@ -243,7 +246,7 @@ if (!isConfigured) {
         <dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>
         ${o.email ? `<dt>Email</dt><dd>${esc(o.email)}</dd>` : ""}
         ${typeof o.subtotal === "number" ? `<dt>Food</dt><dd>${esc(money(o.subtotal))}</dd>` : ""}
-        ${o.method !== "pickup" && typeof o.deliveryFee === "number" ? `<dt>Delivery</dt><dd>${o.deliveryFee ? esc(money(o.deliveryFee)) + (o.deliveryMiles ? ` (${esc(o.deliveryMiles)} mi)` : "") : "not worked out, add it to the total"}</dd>` : ""}
+        ${o.method !== "pickup" && typeof o.deliveryFee === "number" ? `<dt>Uber delivery</dt><dd>${o.deliveryFee ? esc(money(o.deliveryFee)) + (o.deliveryConfirmed ? "" : " estimate") + (o.deliveryMiles ? ` (${esc(o.deliveryMiles)} mi)` : "") : "not worked out yet"}</dd>` : ""}
         ${typeof o.total === "number" ? `<dt>Total</dt><dd><b>${esc(money(o.total))}</b></dd>` : typeof o.estTotal === "number" ? `<dt>Est. total</dt><dd><b>${esc(money(o.estTotal))}</b></dd>` : ""}
       </dl>
       ${o.notes ? `<p class="note"><b>Notes:</b> ${esc(o.notes)}</p>` : ""}
@@ -338,11 +341,18 @@ if (!isConfigured) {
     const ord = { status, updatedAt: now }, pub = { status, updatedAt: now };
     if (extra.total !== undefined) { ord.total = extra.total; ord.price = extra.total === null ? "" : money(extra.total); pub.price = ord.price; }
     if (extra.message) { ord.adminNote = extra.message; pub.message = extra.message; }
+    if (typeof extra.deliveryFee === "number") { ord.deliveryFee = extra.deliveryFee; ord.deliveryConfirmed = true; }
     b.update(F.doc(db, "orders", o.id), ord);
     b.update(F.doc(db, "status", o.id), pub);
     await b.commit();
   }
 
+  app.addEventListener("input", e => {
+    if (!e.target.id?.startsWith("df-")) return;
+    const food = parseFloat(e.target.dataset.food); if (isNaN(food)) return;
+    const fee = parseFloat(e.target.value.replace(/[^0-9.]/g, "")) || 0;
+    const tot = document.getElementById("pr-" + e.target.id.slice(3)); if (tot) tot.value = Math.round((food + fee) * 100) / 100;
+  });
   app.addEventListener("click", async e => {
     const fl = e.target.closest("[data-filter]"); if (fl) { S.filter = fl.dataset.filter; render(); return; }
     const pd = e.target.closest("[data-period]"); if (pd) { S.period = pd.dataset.period; render(); return; }
@@ -360,8 +370,9 @@ if (!isConfigured) {
       if (act === "confirm") {
         const raw = val("pr").replace(/[^0-9.]/g, ""), total = raw ? Math.round(parseFloat(raw) * 100) / 100 : null, m = val("ms");
         if (raw && !(total >= 0)) throw new Error("Type the price as a number, like 180");
+        const dfRaw = val("df").replace(/[^0-9.]/g, ""), deliveryFee = dfRaw ? Math.round(parseFloat(dfRaw) * 100) / 100 : undefined;
         const wasPending = o.status === "pending";
-        await setStatus(o, wasPending ? "confirmed" : o.status, { total, message: m });
+        await setStatus(o, wasPending ? "confirmed" : o.status, { total, message: m, deliveryFee });
         S.sent[id] = `Hi ${first(o)}, ${m}${total ? ` Total: ${money(total)}.` : ""} Track your order: ${link} - Olu Suya and Spice`;
         if (wasPending) S.filter = "confirmed";
       } else if (act === "decline") {
