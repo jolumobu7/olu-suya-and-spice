@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Olu order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+h1{font-size:clamp(34px,7vw,52px);text-transform:uppercase;margin:6px 0 4px}
+.steps{list-style:none;margin:26px 0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;background:var(--bg)}
+.on .dot{background:var(--yel);border-color:var(--yel);color:#1a0f08}
+.on.now .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--yel) 25%,transparent)}
+.steps b{display:block;font-size:18px;margin-top:8px}
+.steps span{color:var(--mute)}
+.msg{border-left:4px solid var(--yel);padding:12px 16px;background:var(--card2);border-radius:0 12px 12px 0;margin:0 0 20px}
+.msg b{display:block;margin-bottom:4px}
+.declined{border-color:var(--red)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
+dt{color:var(--mute)}dd{margin:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+</style>
+</head>
+<body>
+<header class="top"><img src="logo.jpg" alt=""><b>Olu Suya &amp; Spice</b><a class="btn o" href="index.html">Menu</a></header>
+<main class="wrap" id="app"><p class="mute">Loading your order...</p></main>
+<script type="module">
+import { firebaseConfig, isConfigured, BUSINESS, FIREBASE_VERSION } from "./config.js";
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const contact = `<div class="cta"><a class="btn y" href="tel:${BUSINESS.phone}">Call ${BUSINESS.phoneDisplay}</a><a class="btn o" href="sms:${BUSINESS.phone}">Text Olu</a></div>`;
+let id = new URLSearchParams(location.search).get("id");
+if (!id) { try { id = localStorage.getItem("olu-last-order"); } catch {} }
+
+const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const fmtDate = (d, t) => d ? new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + (t ? " at " + fmtTime(t) : "") : "";
+
+function render(s) {
+  const order = ["pending", "confirmed", "ready", "done"];
+  const idx = order.indexOf(s.status);
+  const readyText = s.method === "pickup" ? "Ready for pickup" : "Out for delivery";
+  const steps = [
+    ["Order received", "Olu has your order."],
+    ["Confirmed", "Your order is confirmed and being prepared."],
+    [readyText, s.method === "pickup" ? "Come get it while it's hot." : "Your food is on the way with Uber."],
+    ["Done", "Enjoy, and thank you for patronizing us."]
+  ];
+  const declined = s.status === "declined";
+  app.innerHTML = `
+    <span class="pill s-${esc(s.status)}">${declined ? "Not available" : esc(steps[Math.max(0, idx)][0])}</span>
+    <h1>${declined ? "Sorry" : "Thanks"}, ${esc(s.firstName || "friend")}</h1>
+    <p class="mute">Order #${esc(id.slice(0, 6).toUpperCase())}. This page updates by itself.</p>
+    ${s.message ? `<div class="msg ${declined ? "declined" : ""}"><b>Message from Olu</b>${esc(s.message)}</div>` : ""}
+    ${declined ? `<p>Olu can't take this order as placed. Please call or text to sort out another option.</p>` :
+      `<ol class="steps">${steps.map((st, i) => `<li class="${i <= idx ? "on" : ""} ${i === idx ? "now" : ""}"><div class="dot">${i < idx ? "&#10003;" : i + 1}</div><div><b>${esc(st[0])}</b><span>${esc(st[1])}</span></div></li>`).join("")}</ol>`}
+    <div class="card"><dl>
+      <dt>Food</dt><dd>${esc(s.items?.length ? s.items.join(", ") : "To be decided with Olu")}</dd>
+      ${s.date ? `<dt>When</dt><dd>${esc(fmtDate(s.date, s.time))}</dd>` : ""}
+      <dt>How</dt><dd>${s.method === "pickup" ? "Pickup" : "Uber delivery"}</dd>
+      ${s.price ? `<dt>Total</dt><dd>${esc(s.price)}</dd>` : ""}
+    </dl></div>
+    ${contact}`;
+}
+
+if (!id) {
+  app.innerHTML = `<h1>No order found</h1><p class="mute">Use the link you got after ordering, or place an order from the menu.</p>${contact}`;
+} else if (!isConfigured) {
+  app.innerHTML = `<h1>Order tracking is coming soon</h1><p class="mute">For now, call or text Olu about your order.</p>${contact}`;
+} else {
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const { initializeApp } = await import(`${base}/firebase-app.js`);
+  const { getFirestore, doc, onSnapshot } = await import(`${base}/firebase-firestore.js`);
+  const db = getFirestore(initializeApp(firebaseConfig));
+  onSnapshot(doc(db, "status", id), snap => {
+    if (!snap.exists()) { app.innerHTML = `<h1>Order not found</h1><p class="mute">Check your link, or call or text Olu.</p>${contact}`; return; }
+    render(snap.data());
+  }, () => { app.innerHTML = `<h1>Couldn't load your order</h1><p class="mute">Check your connection, or call or text Olu.</p>${contact}`; });
+}
+</script>
+</body>
+</html>

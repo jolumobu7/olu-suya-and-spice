@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olu Suya and Spice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kalam:wght@700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a home kitchen's street-grill poster, loud and warm
+   IDEA the suya stand at night: charcoal smoke, pepper-red, yellow price board
+   PICTURE the suya platter full-bleed in the hero, ember glow, party trays below
+   COLOUR charcoal ground, suya yellow #f5c21b, pepper red #c0271c, cream logo plate
+   TYPE Anton (from the flyer's block letters) + Work Sans, Kalam for the hand line
+   LAYOUT hero photo full width with title in its dark corner; menu in three columns; phone stacks */
+:root{color-scheme:dark;--bg:#120c09;--bg2:#1c1410;--card:#231915;--ink:#f7efe6;--mute:#c9b9aa;--yel:#f5c21b;--red:#c0271c;--line:#3a2b22}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font:700 16px/1 "Work Sans",sans-serif;white-space:nowrap}
+.btn.y{background:var(--yel);color:#1a0f08}
+.btn.o{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.btn svg{width:18px;height:18px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand img{width:46px;height:46px;border-radius:50%}
+.brand b{font:400 22px/1 Anton,sans-serif}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:600;color:var(--mute)}
+nav .links a:hover{color:var(--yel)}
+nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+
+/* hero */
+.hero{position:relative;min-height:min(86svh,760px);display:grid;align-items:end;background:#0b0705;overflow:hidden}
+.hero .ph{position:absolute;inset:0;background:url(suya.jpg) 62% 55%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0705 0%,rgba(11,7,5,.86) 34%,rgba(11,7,5,.15) 70%),linear-gradient(0deg,#120c09 0%,transparent 35%)}
+.hero .in{position:relative;z-index:1;max-width:1240px;width:100%;margin:0 auto;padding:clamp(48px,8vw,110px) max(5vw,16px)}
+.hero .logo{width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 4px var(--red);margin-bottom:22px}
+.hero h1{font-size:clamp(54px,9vw,112px);max-width:9ch;text-transform:uppercase}
+.hero h1 span{display:block;color:var(--yel)}
+.hand{font-family:Kalam,cursive;font-size:clamp(22px,2.6vw,30px);display:inline-block;background:var(--red);padding:2px 16px;transform:rotate(-2deg);margin:18px 0 20px}
+.hero p{max-width:30em;font-size:18px;color:var(--mute);margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.ember{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ember i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb02e;box-shadow:0 0 8px 2px #ff7a1a;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(var(--dx),-80vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ember{display:none}html{scroll-behavior:auto}}
+
+/* strip */
+.strip{background:var(--yel);color:#1a0f08;padding:16px max(5vw,16px)}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:10px 34px;justify-content:space-between;font-weight:700}
+.strip a{text-decoration:none;white-space:nowrap}
+
+/* menu */
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 30px;margin-bottom:34px}
+.head h2{font-size:clamp(40px,5vw,60px);text-transform:uppercase}
+.head p{margin:0;color:var(--mute);max-width:34em}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px}
+.grp h3{font-size:28px;color:var(--yel);margin-bottom:6px;text-transform:uppercase}
+.grp .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.item{padding:13px 0;border-top:1px dashed var(--line);display:flex;gap:14px;align-items:center}
+.item>div{flex:1}
+.item img{flex:none;width:84px;height:84px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--yel)}
+.item b{display:block;font-size:18px}
+.item span{color:var(--mute);font-size:15px}
+.price{margin-top:24px;color:var(--mute);font-size:15px}
+.price strong{color:var(--ink)}
+
+/* events */
+.events{background:var(--red)}
+.ev{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ev h2{font-size:clamp(40px,5vw,62px);text-transform:uppercase}
+.ev p{font-size:18px;margin:16px 0}
+.ev ul{margin:0 0 24px;padding-left:20px}
+.ev li{margin:6px 0}
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pics figure{margin:0;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 4px rgba(0,0,0,.2)}
+.pics img{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.pics figure:first-child{transform:rotate(-2deg)}
+.pics figure:last-child{transform:rotate(2deg) translateY(18px)}
+.events .btn.y{background:#1a0f08;color:var(--yel)}
+.events .btn.o{border-color:#fff}
+
+/* order form */
+.order{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.how{list-style:none;margin:20px 0 0;padding:0}
+.how li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.how .ic{width:52px;height:52px;border-radius:50%;background:var(--yel);display:grid;place-items:center;color:#1a0f08}
+.how .ic svg{width:24px;height:24px}
+.how b{display:block;font-size:18px}
+.how span{color:var(--mute)}
+form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+form h3{font-size:30px;text-transform:uppercase;margin-bottom:4px}
+form .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 14px}
+input,textarea{display:block;width:100%;margin-top:6px;font:16px "Work Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid #5a4536;border-radius:10px;padding:12px 14px;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:500}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #5a4536;cursor:pointer;white-space:nowrap;font-size:15px}
+.chips input:checked+span{background:var(--yel);border-color:var(--yel);color:#1a0f08;font-weight:700}
+.chips input:focus-visible+span{outline:3px solid var(--yel);outline-offset:2px}
+.out{display:none;margin-top:18px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--yel)}
+.out.on{display:block}
+.out pre{white-space:pre-wrap;font:15px/1.5 "Work Sans",sans-serif;margin:0 0 14px}
+.out .cta{gap:10px}
+.out .note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.err{color:#ff8a7a;font-size:14px;margin:0 0 10px;min-height:1em}
+
+/* footer */
+footer{background:#0b0705;border-top:4px solid var(--yel)}
+.ft{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px 40px;align-items:center}
+.ft img{width:96px;height:96px;border-radius:50%}
+.ft h2{font-size:clamp(30px,4vw,44px);text-transform:uppercase}
+.ft p{margin:6px 0 0;color:var(--mute)}
+.contact{display:grid;gap:8px;font-weight:600}
+.contact a{text-decoration:none;display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.contact a:hover{color:var(--yel)}
+.contact svg{width:18px;height:18px;flex:none;color:var(--yel)}
+.copy{max-width:1240px;margin:28px auto 0;color:#8d7c6e;font-size:13px}
+
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .grp:last-child{grid-column:1/-1}.order,.ev{grid-template-columns:minmax(0,1fr)}.ft{grid-template-columns:auto minmax(0,1fr)}.contact{grid-column:1/-1}}
+@media(max-width:600px){nav .links{display:none}.cols{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.hero{min-height:auto}.hero::after{background:linear-gradient(0deg,#120c09 8%,rgba(11,7,5,.78) 55%,rgba(11,7,5,.35) 100%)}.hero .logo{width:92px;height:92px}.strip .wrap{flex-direction:column}.pics figure:last-child{transform:rotate(2deg)}.ft{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.4 7H4v.6l8 5.6 8-5.6V7h-.4z"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path fill="currentColor" d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.6L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.5H8.4zM6.5 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+  <symbol id="i-tt" viewBox="0 0 24 24"><path fill="currentColor" d="M16.5 3c.3 2.2 1.7 3.7 4 3.9v3.2a7.2 7.2 0 0 1-4-1.3v6.4A5.8 5.8 0 1 1 10.7 9.4v3.3a2.6 2.6 0 1 0 2.6 2.5V3z"/></symbol>
+</svg>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.jpg" alt="Olu Suya and Spice logo"><b>Olu Suya &amp; Spice</b></a>
+    <div class="links"><a href="#menu">Menu</a><a href="#events">Parties &amp; church</a><a href="#order">Order</a></div>
+    <a class="btn y" href="tel:+16466594509"><svg><use href="#i-phone"/></svg>(646) 659-4509</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="ph" role="img" aria-label="A platter of beef suya skewers with red onion and peppers"></div>
+  <div class="ember" id="ember" aria-hidden="true"></div>
+  <div class="in">
+    <img class="logo" src="logo.jpg" alt="">
+    <h1>Olu Suya <span>and Spice</span></h1>
+    <div class="hand">Spicy. Smoky. Irresistible.</div>
+    <p>Beef suya, gizzard suya, asun and real Nigerian home cooking, made to order and delivered to your door with Uber.</p>
+    <div class="cta">
+      <a class="btn y" href="tel:+16466594509"><svg><use href="#i-phone"/></svg>Call to order</a>
+      <a class="btn o" href="#menu">See the menu</a>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <span>Call or text: <a href="tel:+16466594509">+1 (646) 659-4509</a></span>
+    <span>Delivered with Uber</span>
+    <span>Party and church packages available</span>
+  </div>
+</div>
+
+<section class="band" id="menu">
+  <div class="wrap">
+    <div class="head">
+      <h2>The menu</h2>
+      <p>Everything is cooked fresh to order. Mix and match from the grill, the rice pot and the soup pot.</p>
+    </div>
+    <div class="cols" id="cols"></div>
+    <p class="price"><strong>Prices and portions:</strong> call or text <a href="tel:+16466594509">(646) 659-4509</a> for today's prices, tray sizes and what's ready.</p>
+  </div>
+</section>
+
+<section class="band events" id="events">
+  <div class="wrap ev">
+    <div>
+      <h2>Feeding a party or a church function?</h2>
+      <p>Olu packages food for parties, church programs and family events, plated and bagged so it's ready to hand out.</p>
+      <ul>
+        <li>Individual packs of jollof or fried rice with chicken</li>
+        <li>Suya packs, wrapped and labeled</li>
+        <li>Full trays of asun, gizzard and grilled meats</li>
+        <li>Soups and swallow for the main table</li>
+      </ul>
+      <div class="cta">
+        <a class="btn y" href="#order">Plan your order</a>
+        <a class="btn o" href="tel:+16466594509"><svg><use href="#i-phone"/></svg>Call Olu</a>
+      </div>
+    </div>
+    <div class="pics">
+      <figure><img src="jollof.jpg" alt="Rows of packed jollof rice and chicken plates for an event"></figure>
+      <figure><img src="asun.jpg" alt="Foil trays of asun and gizzard ready for a party"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="order">
+  <div class="wrap order">
+    <div>
+      <div class="head" style="margin-bottom:8px"><h2>How to order</h2></div>
+      <ul class="how">
+        <li><div class="ic"><svg><use href="#i-phone"/></svg></div><div><b>Call or text</b><span>Reach Olu at <a href="tel:+16466594509">(646) 659-4509</a>, or send the order form on this page.</span></div></li>
+        <li><div class="ic"><svg><use href="#i-check"/></svg></div><div><b>Confirm your order</b><span>Settle the dishes, portions, price and time.</span></div></li>
+        <li><div class="ic"><svg><use href="#i-car"/></svg></div><div><b>Delivered with Uber</b><span>Your food is sent straight to you with Uber.</span></div></li>
+      </ul>
+    </div>
+
+    <form id="f" novalidate>
+      <h3>Order request</h3>
+      <p class="sub">Send your order straight to Olu. She'll confirm it with you, and you can follow it on your order page.</p>
+      <div class="row">
+        <label for="nm">Your name<input id="nm" autocomplete="name" maxlength="80" required></label>
+        <label for="ph">Your phone<input id="ph" type="tel" autocomplete="tel" maxlength="30" required></label>
+      </div>
+      <label for="em">Email (optional)<input id="em" type="email" autocomplete="email" maxlength="120"></label>
+      <div class="row">
+        <label for="dt">Date needed<input id="dt" type="date"></label>
+        <label for="tm">Time needed<input id="tm" type="time"></label>
+      </div>
+      <div class="row">
+        <label for="ppl">How many people<input id="ppl" type="number" min="1" max="5000" inputmode="numeric" placeholder="e.g. 40"></label>
+        <fieldset style="margin:0 0 14px">
+          <legend>Delivery or pickup</legend>
+          <div class="chips">
+            <label for="mDel"><input type="radio" name="method" id="mDel" value="delivery" checked><span>Uber delivery</span></label>
+            <label for="mPick"><input type="radio" name="method" id="mPick" value="pickup"><span>Pickup</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <label for="ad" id="adWrap">Delivery address<input id="ad" autocomplete="street-address" maxlength="200"></label>
+      <fieldset>
+        <legend>What would you like?</legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+      <label for="nt">Notes (event, quantities, spice level)<textarea id="nt" maxlength="1000"></textarea></label>
+      <p class="err" id="err" aria-live="polite"></p>
+      <button class="btn y" type="submit" id="send">Send my order</button>
+      <div class="out" id="out" aria-live="polite">
+        <pre id="msg"></pre>
+        <div class="cta" id="outBtns"></div>
+        <p class="note" id="outNote"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap ft">
+    <img src="logo.jpg" alt="Olu Suya and Spice logo">
+    <div>
+      <h2>Olu Suya and Spice</h2>
+      <p>Bold flavors. Authentic taste. Thank you for patronizing us, and please come again.</p>
+    </div>
+    <div class="contact">
+      <a href="tel:+16466594509"><svg><use href="#i-phone"/></svg>+1 (646) 659-4509</a>
+      <a href="mailto:owolabi.oluwatoyin72@gmail.com"><svg><use href="#i-mail"/></svg>owolabi.oluwatoyin72@gmail.com</a>
+      <a href="https://www.tiktok.com/@olu9145"><svg><use href="#i-tt"/></svg>@olu9145 on TikTok</a>
+    </div>
+  </div>
+  <p class="copy">© 2026 Olu Suya and Spice</p>
+</footer>
+
+<script>
+{
+  const menu = [
+    {t:"From the grill", s:"Hot off the fire, spiced with yaji", items:[
+      ["Beef suya","Thin-sliced beef on skewers, coated in suya spice, with onions and peppers","suya.jpg"],
+      ["Gizzard suya","Chicken gizzards grilled with the same smoky suya pepper","gizzard.jpg"],
+      ["Asun","Spicy peppered goat meat, smoked and tossed with onions","asun.jpg"],
+      ["Grilled fish, plantain and coleslaw","Whole grilled fish served with fried plantain and fresh coleslaw"]]},
+    {t:"Rice", s:"Party favorites and everyday plates", items:[
+      ["Jollof rice","Smoky tomato-pepper party jollof","jollof.jpg"],
+      ["Fried rice","Nigerian-style fried rice with mixed vegetables"],
+      ["Ofada","Local ofada rice with spicy pepper sauce"]]},
+    {t:"Soups and swallow", s:"Home cooking from the pot", items:[
+      ["Efo riro","Rich Yoruba spinach stew"],
+      ["Seafood okro","Okra soup loaded with seafood"],
+      ["Pepper soup","Hot, peppery broth with spices"],
+      ["Iyan","Smooth pounded yam, made for soups"],
+      ["Asaro","Yam porridge cooked in palm oil and pepper"]]}
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  document.getElementById('cols').innerHTML = menu.map(g =>
+    `<div class="grp"><h3>${esc(g.t)}</h3><p class="sub">${esc(g.s)}</p>${g.items.map(([n,d,img]) =>
+      `<div class="item"><div><b>${esc(n)}</b><span>${esc(d)}</span></div>${img ? `<img src="${esc(img)}" alt="${esc(n)}" loading="lazy">` : ''}</div>`).join('')}</div>`).join('');
+
+  const dishes = menu.flatMap(g => g.items.map(i => i[0])).concat(["Party packs"]);
+  document.getElementById('chips').innerHTML = dishes.map((d,i) =>
+    `<label for="d${i}"><input type="checkbox" id="d${i}" value="${esc(d)}"><span>${esc(d)}</span></label>`).join('');
+
+  const ember = document.getElementById('ember');
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  ember.innerHTML = Array.from({length:22}, () =>
+    `<i style="left:${(rnd()*100).toFixed(1)}%;--dx:${((rnd()-.5)*120).toFixed(0)}px;animation-duration:${(6+rnd()*7).toFixed(1)}s;animation-delay:${(rnd()*8).toFixed(1)}s"></i>`).join('');
+
+  const adWrap = document.getElementById('adWrap');
+  for (const r of document.querySelectorAll('input[name=method]'))
+    r.addEventListener('change', () => { adWrap.style.display = document.getElementById('mDel').checked ? '' : 'none'; });
+}
+</script>
+<script type="module" src="order.js"></script>
+</body>
+</html>

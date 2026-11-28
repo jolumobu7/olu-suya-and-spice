@@ -1,0 +1,31 @@
+/* Shared look for the order status and orders pages: charcoal, suya yellow, pepper red */
+:root{color-scheme:dark;--bg:#120c09;--card:#231915;--card2:#2c201a;--ink:#f7efe6;--mute:#c9b9aa;--yel:#f5c21b;--red:#c0271c;--grn:#3fae5a;--line:#3a2b22}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:-.01em}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0b0705;position:sticky;top:0;z-index:4;flex-wrap:wrap}
+.top img{width:42px;height:42px;border-radius:50%}
+.top b{font:400 20px/1 Anton,sans-serif;margin-right:auto}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid transparent;font:700 15px/1 "Work Sans",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;background:transparent;color:var(--ink)}
+.btn.y{background:var(--yel);color:#1a0f08}
+.btn.g{background:var(--grn);color:#06140a}
+.btn.r{border-color:var(--red);color:#ff9a8e}
+.btn.o{border-color:#6b5545}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,textarea,select{display:block;width:100%;font:16px "Work Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid #5a4536;border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 10px}
+label input,label textarea{margin-top:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.mute{color:var(--mute)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.s-pending{background:var(--yel);color:#1a0f08}
+.s-confirmed{background:var(--grn);color:#06140a}
+.s-ready{background:#4aa3ff;color:#04111f}
+.s-done{background:#5a4b40;color:var(--ink)}
+.s-declined{background:var(--red);color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

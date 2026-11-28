@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Olu orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+h1{font-size:clamp(32px,6vw,46px);text-transform:uppercase}
+.bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid #5a4536;background:transparent;color:var(--ink);font:600 15px "Work Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--yel);color:#1a0f08;border-color:var(--yel)}
+.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px}
+#q{margin-bottom:16px}
+.list{display:grid;gap:14px}
+.o-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.o-head h3{font-size:24px;margin-right:auto}
+.o-meta{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 12px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.panel{margin-top:12px;padding:14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.sent{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--grn)}
+.sent p{margin:0 0 10px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.gate{max-width:440px;margin:8vh auto 0;text-align:center}
+.gate p{margin:12px 0 22px}
+.new{animation:flash 1.2s ease 3}
+@keyframes flash{50%{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 35%,transparent)}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><img src="logo.jpg" alt=""><b>Olu orders</b><span id="who" class="mute" style="font-size:14px"></span><button class="btn o" id="alerts" hidden>Turn on alerts</button><button class="btn o" id="out" hidden>Sign out</button></header>
+<main class="wrap" id="app"><p class="mute">Loading...</p></main>
+<script type="module">
+import { firebaseConfig, isConfigured, ADMIN_EMAILS, BUSINESS, FIREBASE_VERSION } from "./config.js";
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const fmtDate = (d, t) => d ? new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (t ? " " + fmtTime(t) : "") : "";
+const ago = ts => { if (!ts) return "just now"; const m = Math.round((Date.now() - ts.toMillis()) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : ts.toDate().toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+const smsHref = (phone, body) => `sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body)}`;
+const trackUrl = id => new URL(`track.html?id=${id}`, location.href).href;
+
+if (!isConfigured) {
+  app.innerHTML = `<div class="gate"><h1>Almost ready</h1><p class="mute">The orders page turns on once the Firebase settings are added to config.js.</p></div>`;
+} else {
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const { initializeApp } = await import(`${base}/firebase-app.js`);
+  const A = await import(`${base}/firebase-auth.js`);
+  const F = await import(`${base}/firebase-firestore.js`);
+  const fb = initializeApp(firebaseConfig);
+  const auth = A.getAuth(fb), db = F.getFirestore(fb);
+
+  const TABS = [["pending", "New"], ["confirmed", "Confirmed"], ["ready", "Ready / out"], ["done", "Done"], ["declined", "Declined"]];
+  const state = { tab: "pending", q: "", orders: [], open: {}, sent: {}, seen: null };
+  let unsub = null;
+
+  const outBtn = document.getElementById("out"), who = document.getElementById("who"), alertBtn = document.getElementById("alerts");
+  outBtn.onclick = () => A.signOut(auth);
+  if ("Notification" in window && Notification.permission === "default") alertBtn.hidden = false;
+  alertBtn.onclick = async () => { try { await Notification.requestPermission(); } catch {} alertBtn.hidden = true; beep(); };
+
+  function gate(msg) {
+    app.innerHTML = `<div class="gate"><img src="logo.jpg" alt="" style="width:110px;border-radius:50%;margin:0 auto"><h1 style="margin-top:16px">Orders</h1><p class="mute">${msg}</p><button class="btn y" id="signin">Sign in with Google</button></div>`;
+    document.getElementById("signin").onclick = async () => {
+      const p = new A.GoogleAuthProvider();
+      try { await A.signInWithPopup(auth, p); } catch (e) { if (e.code !== "auth/popup-closed-by-user") A.signInWithRedirect(auth, p); }
+    };
+  }
+
+  A.onAuthStateChanged(auth, user => {
+    if (unsub) { unsub(); unsub = null; }
+    outBtn.hidden = !user; who.textContent = user ? user.email : "";
+    if (!user) return gate("Sign in to see and confirm orders.");
+    if (!ADMIN_EMAILS.map(e => e.toLowerCase()).includes((user.email || "").toLowerCase()))
+      return gate(`${esc(user.email)} isn't on the list of accounts allowed here. Sign out and use Olu's Google account.`);
+    const qy = F.query(F.collection(db, "orders"), F.orderBy("createdAt", "desc"), F.limit(300));
+    unsub = F.onSnapshot(qy, snap => {
+      const ids = snap.docs.map(d => d.id);
+      if (state.seen) {
+        const fresh = snap.docs.filter(d => !state.seen.has(d.id) && d.data().status === "pending");
+        if (fresh.length) alertNew(fresh.map(d => d.data()));
+        fresh.forEach(d => state.flash = d.id);
+      }
+      state.seen = new Set(ids);
+      state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      render();
+    }, e => { app.innerHTML = `<div class="gate"><h1>Can't load orders</h1><p class="mute">${esc(e.message)}</p></div>`; });
+  });
+
+  function beep() {
+    try {
+      const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination); o.frequency.value = 880;
+      g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .6);
+      o.start(); o.stop(c.currentTime + .6);
+    } catch {}
+  }
+  function alertNew(list) {
+    beep();
+    try { if (Notification.permission === "granted") new Notification(`New order from ${list[0].name}`, { body: (list[0].items || []).join(", ") || "Open to see details", icon: "logo.jpg" }); } catch {}
+  }
+
+  function card(o) {
+    const sent = state.sent[o.id], panel = state.open[o.id];
+    const items = o.items?.length ? o.items.join(", ") : "Not sure yet, wants suggestions";
+    const next = o.status === "confirmed" ? (o.method === "pickup" ? "Mark ready for pickup" : "Mark out for delivery") : o.status === "ready" ? "Mark done" : "";
+    return `<article class="card ${state.flash === o.id ? "new" : ""}" data-id="${esc(o.id)}">
+      <div class="o-head"><h3>${esc(o.name)}</h3><span class="pill s-${esc(o.status)}">${esc(TABS.find(t => t[0] === o.status)?.[1] || o.status)}</span>
+        <span class="o-meta">#${esc(o.id.slice(0, 6).toUpperCase())} · ${esc(ago(o.createdAt))}</span></div>
+      <dl>
+        <dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>
+        ${o.email ? `<dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd>` : ""}
+        <dt>Food</dt><dd>${esc(items)}</dd>
+        ${o.people ? `<dt>People</dt><dd>${esc(o.people)}</dd>` : ""}
+        ${o.date ? `<dt>When</dt><dd>${esc(fmtDate(o.date, o.time))}</dd>` : ""}
+        <dt>How</dt><dd>${o.method === "pickup" ? "Pickup" : "Uber delivery" + (o.address ? ": " + esc(o.address) : "")}</dd>
+        ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ""}
+        ${o.price ? `<dt>Total</dt><dd>${esc(o.price)}</dd>` : ""}
+        ${o.adminNote ? `<dt>Told them</dt><dd>${esc(o.adminNote)}</dd>` : ""}
+      </dl>
+      <div class="acts">
+        ${o.status === "pending" ? `<button class="btn g" data-act="openConfirm">Confirm</button><button class="btn r" data-act="openDecline">Decline</button>` : ""}
+        ${next ? `<button class="btn y" data-act="advance">${next}</button>` : ""}
+        ${o.status !== "pending" ? `<button class="btn o" data-act="reopen">Move back to New</button>` : ""}
+        <a class="btn o" href="${esc(smsHref(o.phone, `Hi ${o.name.split(" ")[0]}, this is Olu from Olu Suya and Spice about your order.`))}">Text</a>
+      </div>
+      ${panel === "confirm" ? `<div class="panel">
+        <div class="row2"><label>Total price<input id="pr-${esc(o.id)}" placeholder="e.g. $180" value="${esc(o.price)}"></label>
+        <label>Message to customer<input id="ms-${esc(o.id)}" value="${esc(`Your order is confirmed${o.date ? " for " + fmtDate(o.date, o.time) : ""}. Thank you!`)}"></label></div>
+        <div class="acts"><button class="btn g" data-act="confirm">Confirm order</button><button class="btn o" data-act="close">Cancel</button></div></div>` : ""}
+      ${panel === "decline" ? `<div class="panel">
+        <label>Reason (the customer sees this)<input id="ms-${esc(o.id)}" value="Sorry, I can't fill this order for that date."></label>
+        <div class="acts"><button class="btn r" data-act="decline">Decline order</button><button class="btn o" data-act="close">Cancel</button></div></div>` : ""}
+      ${sent ? `<div class="sent"><p>Saved. Send the update so they know:</p><div class="acts">
+        <a class="btn y" href="${esc(smsHref(o.phone, sent))}">Text ${esc(o.name.split(" ")[0])}</a>
+        ${o.email ? `<a class="btn o" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Your Olu Suya and Spice order")}&body=${encodeURIComponent(sent)}">Email</a>` : ""}
+        <button class="btn o" data-act="copy">Copy message</button><button class="btn o" data-act="dismiss">Done</button></div></div>` : ""}
+    </article>`;
+  }
+
+  function render() {
+    const counts = Object.fromEntries(TABS.map(([k]) => [k, state.orders.filter(o => o.status === k).length]));
+    const q = state.q.toLowerCase();
+    const list = state.orders.filter(o => o.status === state.tab && (!q || `${o.name} ${o.phone} ${o.id}`.toLowerCase().includes(q)));
+    if (state.tab === "pending" || state.tab === "confirmed") list.sort((a, b) => (a.date || "9") .localeCompare(b.date || "9") || (a.time || "").localeCompare(b.time || ""));
+    const active = document.activeElement?.id;
+    app.innerHTML = `<div class="bar"><h1>Orders</h1><span class="mute">${counts.pending} new · ${counts.confirmed} confirmed</span></div>
+      <div class="tabs" role="toolbar">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${state.tab === k}">${l}<span class="n">${counts[k]}</span></button>`).join("")}</div>
+      <input id="q" type="search" placeholder="Search name, phone or order #" value="${esc(state.q)}">
+      <div class="list">${list.length ? list.map(card).join("") : `<div class="card empty">${state.q ? "No matching orders." : state.tab === "pending" ? "No new orders right now. New ones show up here with a chime." : "Nothing here yet."}</div>`}</div>`;
+    document.title = counts.pending ? `(${counts.pending}) Olu orders` : "Olu orders";
+    if (active === "q") { const i = document.getElementById("q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    state.flash = null;
+  }
+
+  async function setStatus(o, status, extra = {}) {
+    const msg = extra.message ?? "";
+    const b = F.writeBatch(db);
+    b.update(F.doc(db, "orders", o.id), { status, updatedAt: F.serverTimestamp(), ...(extra.price !== undefined ? { price: extra.price } : {}), ...(msg ? { adminNote: msg } : {}) });
+    b.update(F.doc(db, "status", o.id), { status, updatedAt: F.serverTimestamp(), ...(extra.price !== undefined ? { price: extra.price } : {}), ...(msg ? { message: msg } : {}) });
+    await b.commit();
+  }
+
+  app.addEventListener("input", e => { if (e.target.id === "q") { state.q = e.target.value; render(); } });
+  app.addEventListener("click", async e => {
+    const tab = e.target.closest("[data-tab]");
+    if (tab) { state.tab = tab.dataset.tab; render(); return; }
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const id = btn.closest("[data-id]").dataset.id, o = state.orders.find(x => x.id === id), act = btn.dataset.act;
+    const first = o.name.split(" ")[0], link = trackUrl(o.id);
+    const val = k => document.getElementById(`${k}-${id}`)?.value.trim() || "";
+    try {
+      if (act === "openConfirm") state.open[id] = "confirm";
+      else if (act === "openDecline") state.open[id] = "decline";
+      else if (act === "close") delete state.open[id];
+      else if (act === "dismiss") delete state.sent[id];
+      else if (act === "copy") { try { await navigator.clipboard.writeText(state.sent[id]); btn.textContent = "Copied"; } catch { btn.textContent = "Copy failed"; } return; }
+      else {
+        btn.disabled = true;
+        if (act === "confirm") {
+          const price = val("pr"), m = val("ms");
+          await setStatus(o, "confirmed", { price, message: m }); state.tab = "confirmed";
+          state.sent[id] = `Hi ${first}, ${m}${price ? " Total: " + price + "." : ""} Track your order here: ${link} - Olu Suya and Spice`;
+        } else if (act === "decline") {
+          const m = val("ms");
+          await setStatus(o, "declined", { message: m }); state.tab = "declined";
+          state.sent[id] = `Hi ${first}, ${m} Please call or text ${BUSINESS.phoneDisplay} and we'll work something out. - Olu Suya and Spice`;
+        } else if (act === "advance") {
+          const to = o.status === "confirmed" ? "ready" : "done";
+          const m = to === "ready" ? (o.method === "pickup" ? "Your order is ready for pickup!" : "Your order is on the way with Uber!") : "Thank you for patronizing Olu Suya and Spice. Please come again!";
+          await setStatus(o, to, { message: m }); state.tab = to;
+          state.sent[id] = `Hi ${first}, ${m}${to === "ready" ? " " + link : ""} - Olu Suya and Spice`;
+        } else if (act === "reopen") {
+          await setStatus(o, "pending", { message: "Olu is reviewing your order." }); state.tab = "pending";
+        }
+        delete state.open[id];
+      }
+      render();
+    } catch (ex) { btn.disabled = false; alertBox(ex.message); }
+  });
+  function alertBox(m) { const d = document.createElement("p"); d.className = "card"; d.style.borderColor = "var(--red)"; d.textContent = "Couldn't save: " + m; app.prepend(d); }
+}
+</script>
+</body>
+</html>
