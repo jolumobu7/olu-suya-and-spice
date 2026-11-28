@@ -77,7 +77,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 .item>div{flex:1}
 .item img{flex:none;width:84px;height:84px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--yel)}
 .item b{display:block;font-size:18px}
-.item span{color:var(--mute);font-size:15px}
+.item span{color:var(--mute);font-size:15px;display:block}
+.item .pr{display:block;font-style:normal;font-weight:700;color:var(--yel);margin-top:4px;font-size:16px}
 .price{margin-top:24px;color:var(--mute);font-size:15px}
 .price strong{color:var(--ink)}
 
@@ -120,6 +121,19 @@ form{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22p
 .step button.plus{background:var(--yel);border-color:var(--yel);color:#1a0f08}
 .step button:disabled{opacity:.3;cursor:default}
 .step output{min-width:34px;text-align:center;font:700 20px "Work Sans",sans-serif;font-variant-numeric:tabular-nums}
+.sizes{display:grid;gap:6px}
+.sz{display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:12px;padding:2px 2px 2px 8px}
+.sz.has{background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.szl{font-size:15px;color:var(--mute);white-space:nowrap}
+.szl strong{color:var(--ink);font-size:16px}
+.tot{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+.tot td{padding:4px 0;vertical-align:top}
+.tot td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+.tot .sub td{border-top:1px solid var(--line);padding-top:8px}
+.tot .grand td{border-top:2px solid var(--yel);padding-top:8px;font-weight:700;font-size:20px}
+.tot .mute{color:var(--mute);text-align:right;white-space:normal}
+.tot .warn{color:#ffb4a8;text-align:right;white-space:normal}
+.hint{margin:8px 0 0;font-size:14px;color:var(--mute)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 label{display:block;font-weight:600;font-size:15px;margin:0 0 14px}
 .opt{font-weight:400;color:var(--mute)}
@@ -136,7 +150,6 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
 .seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 .summary{margin:0 0 16px;padding:14px;border-radius:14px;background:var(--bg);border:1px dashed #6b5545}
 .summary b{display:block;margin-bottom:6px}
-.summary ul{margin:0;padding-left:20px}
 .summary .none{color:var(--mute)}
 .big{width:100%;justify-content:center;min-height:60px;font-size:19px}
 .out{display:none;margin-top:16px;padding:16px;border-radius:14px;background:var(--bg);border:2px solid var(--grn,#3fae5a)}
@@ -148,7 +161,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:8px}
 @media(max-width:900px){form{grid-template-columns:minmax(0,1fr)}.side{position:static}.how{grid-template-columns:minmax(0,1fr)}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0b0705;border-top:2px solid var(--yel)}
 .bar[hidden]{display:none}.bar b{font-size:17px}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.pick{grid-template-columns:48px minmax(0,1fr);}.pick .th{width:48px;height:48px}.pick .step{grid-column:1/-1;justify-content:flex-end}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.pick{grid-template-columns:48px minmax(0,1fr);}.pick .th{width:48px;height:48px}.pick .sizes{grid-column:1/-1}}
 
 /* footer */
 footer{background:#0b0705;border-top:4px solid var(--yel)}
@@ -215,7 +228,7 @@ footer{background:#0b0705;border-top:4px solid var(--yel)}
       <p>Everything is cooked fresh to order. Mix and match from the grill, the rice pot and the soup pot.</p>
     </div>
     <div class="cols" id="cols"></div>
-    <p class="price"><strong>Prices and portions:</strong> call or text <a href="tel:+16466594509">(646) 659-4509</a> for today's prices, tray sizes and what's ready.</p>
+    <p class="price"><strong>Big order or something not listed?</strong> Call or text <a href="tel:+16466594509">(646) 659-4509</a>. Church and party packages available.</p>
   </div>
 </section>
 
@@ -254,7 +267,7 @@ footer{background:#0b0705;border-top:4px solid var(--yel)}
     <form id="f" novalidate>
       <div class="panel">
         <h3>Pick your food</h3>
-        <p class="sub">Tap <strong>+</strong> to add. For parties, tell us how many trays or plates.</p>
+        <p class="sub">Tap <strong>+</strong> to add. Your total updates as you go.</p>
         <div id="picker"></div>
       </div>
 
@@ -314,7 +327,7 @@ footer{background:#0b0705;border-top:4px solid var(--yel)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   document.getElementById('cols').innerHTML = menu.map(g =>
     `<div class="grp"><h3>${esc(g.group)}</h3><p class="sub">${esc(g.note)}</p>${g.items.map(it =>
-      `<div class="item"><div><b>${esc(it.name)}</b><span>${esc(it.desc)}</span></div>${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ''}</div>`).join('')}</div>`).join('');
+      `<div class="item"><div><b>${esc(it.name)}</b><span>${esc(it.desc)}</span><em class="pr">${it.sizes.map(z => `${z.label ? esc(z.label) + ' ' : ''}$${z.price}`).join(' &middot; ')}</em></div>${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ''}</div>`).join('')}</div>`).join('');
 
   const ember = document.getElementById('ember');
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;

@@ -14,10 +14,12 @@ service cloud.firestore {
     }
 
     function str(v, max) { return v is string && v.size() <= max; }
+    function num(v) { return (v is int || v is float) && v >= 0 && v < 100000; }
 
     function validOrder(d) {
       return d.keys().hasOnly(['name','phone','email','date','time','people','method','address','items','notes',
-                               'status','price','adminNote','createdAt','updatedAt'])
+                               'status','price','adminNote','createdAt','updatedAt',
+                               'subtotal','deliveryFee','deliveryMiles','estTotal'])
         && d.keys().hasAll(['name','phone','method','items','status','createdAt'])
         && str(d.name, 80) && d.name.size() > 0
         && str(d.phone, 30) && d.phone.size() > 0
@@ -28,6 +30,7 @@ service cloud.firestore {
         && str(d.get('address', ''), 200)
         && d.items is list && d.items.size() <= 20
         && str(d.get('notes', ''), 1000)
+        && num(d.get('subtotal', 0)) && num(d.get('deliveryFee', 0)) && num(d.get('deliveryMiles', 0)) && num(d.get('estTotal', 0))
         && d.status == 'pending'
         && d.get('price', '') == '' && d.get('adminNote', '') == ''
         && d.createdAt == request.time;

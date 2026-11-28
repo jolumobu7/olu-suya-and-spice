@@ -126,7 +126,15 @@ const money = n => "$" + (Math.round((n || 0) * 100) / 100).toLocaleString("en-U
 const ago = ts => { if (!ts) return "just now"; const m = Math.round((Date.now() - ts.toMillis()) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : ts.toDate().toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 const smsHref = (phone, body) => `sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body)}`;
 const trackUrl = id => new URL(`track.html?id=${id}`, location.href).href;
-const itemsOf = o => (o.items || []).map(i => typeof i === "string" ? { name: i, qty: 1 } : i);
+const allItems = o => (o.items || []).map(i => typeof i === "string" ? { name: i, qty: 1 } : i);
+const itemsOf = o => allItems(o).filter(i => !i.delivery);
+const norm = o => {
+  const its = allItems(o), dl = its.find(i => i.delivery);
+  if (typeof o.subtotal !== "number" && its.some(i => typeof i.price === "number")) o.subtotal = itemsOf(o).reduce((a, i) => a + (i.price || 0) * (i.qty || 0), 0);
+  if (typeof o.deliveryFee !== "number" && o.method !== "pickup" && typeof o.subtotal === "number") { o.deliveryFee = dl ? dl.price : 0; const m = dl && /([\d.]+) mi/.exec(dl.name); o.deliveryMiles = m ? +m[1] : 0; }
+  if (typeof o.estTotal !== "number" && typeof o.subtotal === "number") o.estTotal = o.subtotal + (o.deliveryFee || 0);
+  return o;
+};
 const first = o => (o.name || "").split(" ")[0];
 const PAID = ["confirmed", "ready", "done"];
 
@@ -181,7 +189,7 @@ if (!isConfigured) {
         if (fresh.length) { alertNew(fresh[0].data()); S.flash = fresh[0].id; }
       }
       S.seen = new Set(snap.docs.map(d => d.id));
-      S.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      S.orders = snap.docs.map(d => norm({ id: d.id, ...d.data() }));
       const typing = document.activeElement && app.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       if (!typing) render(); else updateBadge();
     }, e => { app.innerHTML = `<div class="gate"><h1>Can't load orders</h1><p class="mute">${esc(e.message)}</p></div>`; });
@@ -207,8 +215,8 @@ if (!isConfigured) {
         <button class="btn o ${o.email ? "" : "wide"}" data-act="dismiss">Close</button></div></div>`;
     else if (panel === "confirm") body = `<div class="box">
         <label for="pr-${id}">Total price</label>
-        <div class="money"><span aria-hidden="true">$</span><input id="pr-${id}" inputmode="decimal" placeholder="0" value="${typeof o.total === "number" ? esc(o.total) : ""}" aria-describedby="prh-${id}"></div>
-        <p class="mute" id="prh-${id}" style="font-size:14px;margin:6px 0 14px">This goes into your money stats.</p>
+        <div class="money"><span aria-hidden="true">$</span><input id="pr-${id}" inputmode="decimal" placeholder="0" value="${typeof o.total === "number" ? esc(o.total) : typeof o.estTotal === "number" && o.estTotal ? esc(o.estTotal) : ""}" aria-describedby="prh-${id}"></div>
+        <p class="mute" id="prh-${id}" style="font-size:14px;margin:6px 0 14px">Filled in from the menu prices${o.method !== "pickup" && !o.deliveryFee ? " (add the delivery fee)" : ""}. Change it if you need to.</p>
         <label for="ms-${id}">Message to ${esc(first(o))}<textarea id="ms-${id}">${esc(o.status === "pending" ? `Your order is confirmed${o.date ? " for " + fmtDate(o.date, o.time) : ""}. Thank you!` : "Here is your updated total.")}</textarea></label>
         <div class="acts"><button class="btn g" data-act="confirm">${o.status === "pending" ? "Confirm order" : "Save price"}</button><button class="btn o" data-act="close">Cancel</button></div></div>`;
     else if (panel === "decline") body = `<div class="box">
@@ -227,14 +235,16 @@ if (!isConfigured) {
     return `<article class="ticket ${o.status === "pending" ? "pending" : ""} ${S.flash === o.id ? "flash" : ""}" data-id="${id}" aria-label="Order from ${esc(o.name)}">
       <div class="t-head"><h3>${esc(o.name)}</h3><span class="pill s-${esc(o.status)}">${esc(STATUS[o.status] || o.status)}</span></div>
       <p class="t-meta">Order #${esc(o.id.slice(0, 6).toUpperCase())} · ${esc(ago(o.createdAt))}</p>
-      <ul class="food" aria-label="Food">${its.length ? its.map(i => `<li><span class="q">${esc(i.qty)} &times;</span><span>${esc(i.name)}</span></li>`).join("") : "<li>No dishes picked</li>"}</ul>
+      <ul class="food" aria-label="Food">${its.length ? its.map(i => `<li><span class="q">${esc(i.qty)} &times;</span><span>${esc(i.name)}</span>${i.price ? `<span style="margin-left:auto;color:var(--mute);font-weight:400">${esc(money(i.qty * i.price))}</span>` : ""}</li>`).join("") : "<li>No dishes picked</li>"}</ul>
       <dl class="facts">
         <dt>When</dt><dd>${o.date ? `<b>${esc(fmtDate(o.date, o.time))}</b>` : "As soon as possible"}</dd>
         <dt>How</dt><dd>${o.method === "pickup" ? "Pickup" : "Uber delivery to " + esc(o.address)}</dd>
         ${o.people ? `<dt>People</dt><dd>${esc(o.people)}</dd>` : ""}
         <dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>
         ${o.email ? `<dt>Email</dt><dd>${esc(o.email)}</dd>` : ""}
-        ${typeof o.total === "number" ? `<dt>Total</dt><dd><b>${esc(money(o.total))}</b></dd>` : ""}
+        ${typeof o.subtotal === "number" ? `<dt>Food</dt><dd>${esc(money(o.subtotal))}</dd>` : ""}
+        ${o.method !== "pickup" && typeof o.deliveryFee === "number" ? `<dt>Delivery</dt><dd>${o.deliveryFee ? esc(money(o.deliveryFee)) + (o.deliveryMiles ? ` (${esc(o.deliveryMiles)} mi)` : "") : "not worked out, add it to the total"}</dd>` : ""}
+        ${typeof o.total === "number" ? `<dt>Total</dt><dd><b>${esc(money(o.total))}</b></dd>` : typeof o.estTotal === "number" ? `<dt>Est. total</dt><dd><b>${esc(money(o.estTotal))}</b></dd>` : ""}
       </dl>
       ${o.notes ? `<p class="note"><b>Notes:</b> ${esc(o.notes)}</p>` : ""}
       ${body}

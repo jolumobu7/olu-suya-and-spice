@@ -60,7 +60,7 @@ function render(s) {
     ${declined ? `<p>Olu can't take this order as placed. Please call or text to sort out another option.</p>` :
       `<ol class="steps">${steps.map((st, i) => `<li class="${i <= idx ? "on" : ""} ${i === idx ? "now" : ""}"><div class="dot">${i < idx ? "&#10003;" : i + 1}</div><div><b>${esc(st[0])}</b><span>${esc(st[1])}</span></div></li>`).join("")}</ol>`}
     <div class="card"><dl>
-      <dt>Food</dt><dd>${s.items?.length ? s.items.map(i => typeof i === "string" ? esc(i) : `${esc(i.qty)} &times; ${esc(i.name)}`).join("<br>") : "To be decided with Olu"}</dd>
+      <dt>Food</dt><dd>${s.items?.length ? s.items.filter(i => !i.delivery).map(i => typeof i === "string" ? esc(i) : `${esc(i.qty)} &times; ${esc(i.name)}`).join("<br>") : "To be decided with Olu"}</dd>
       ${s.date ? `<dt>When</dt><dd>${esc(fmtDate(s.date, s.time))}</dd>` : ""}
       <dt>How</dt><dd>${s.method === "pickup" ? "Pickup" : "Uber delivery"}</dd>
       ${s.price ? `<dt>Total</dt><dd>${esc(s.price)}</dd>` : ""}
