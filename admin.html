@@ -2,54 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Olu orders</title>
+<meta name="theme-color" content="#120c09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Olu Orders">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Olu Orders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
-h1{font-size:clamp(32px,6vw,46px);text-transform:uppercase}
-.bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
-.tabs button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid #5a4536;background:transparent;color:var(--ink);font:600 15px "Work Sans",sans-serif;cursor:pointer;white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--yel);color:#1a0f08;border-color:var(--yel)}
-.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.25);font-size:13px}
-#q{margin-bottom:16px}
-.list{display:grid;gap:14px}
-.o-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
-.o-head h3{font-size:24px;margin-right:auto}
-.o-meta{color:var(--mute);font-size:14px}
-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 12px}
-dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-.panel{margin-top:12px;padding:14px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
-.sent{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--grn)}
-.sent p{margin:0 0 10px}
-.empty{padding:40px 16px;text-align:center;color:var(--mute)}
-.gate{max-width:440px;margin:8vh auto 0;text-align:center}
-.gate p{margin:12px 0 22px}
-.new{animation:flash 1.2s ease 3}
-@keyframes flash{50%{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 35%,transparent)}}
-@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+/* VOICE everyday tool for one busy cook: huge buttons, plain words, nothing to learn
+   IDEA a kitchen order rail: tickets in a column, one big action per ticket
+   PICTURE the ticket list itself; stats are big numbers with simple bar rows
+   COLOUR charcoal ground, suya yellow for "do this", green confirm, red decline
+   TYPE Anton for names and numbers, Work Sans for everything else
+   LAYOUT one column on phone with a bottom tab bar; wider stats grid on laptop */
+[hidden]{display:none!important}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{padding-top:calc(10px + env(safe-area-inset-top))}
+.wrap{max-width:820px;padding-top:18px}
+h1{font-size:clamp(34px,7vw,46px);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:24px;text-transform:uppercase;margin:0 0 12px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:#0b0705;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{min-height:68px;border:0;background:none;color:var(--mute);font:700 17px "Work Sans",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tabbar button[aria-current=page]{color:var(--yel)}
+.tabbar button[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:4px;border-radius:0 0 4px 4px;background:var(--yel)}
+.tabbar svg{width:26px;height:26px}
+.tabbar button:focus-visible{outline:3px solid var(--yel);outline-offset:-4px}
+.badge{position:absolute;top:8px;left:calc(50% + 10px);min-width:24px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:14px;display:grid;place-items:center;padding:0 6px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px}
+.filters button{flex:none;min-height:48px;padding:0 16px;border-radius:999px;border:2px solid #5a4536;background:transparent;color:var(--ink);font:700 16px "Work Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.filters button[aria-pressed=true]{background:var(--yel);color:#1a0f08;border-color:var(--yel)}
+.filters .n{margin-left:6px;opacity:.8}
+.filters button:focus-visible,.period button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.list{display:grid;gap:16px}
+.ticket{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;scroll-margin-top:80px}
+.ticket.pending{border-color:var(--yel)}
+.t-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}
+.t-head h3{font-size:28px;margin-right:auto}
+.t-meta{color:var(--mute);font-size:15px;margin:0 0 12px}
+.food{list-style:none;margin:0 0 14px;padding:12px 14px;background:var(--bg);border-radius:14px;font-size:19px;font-weight:600}
+.food li{padding:4px 0;display:flex;gap:10px}
+.food .q{color:var(--yel);min-width:2.6em;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 14px;font-size:16px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;overflow-wrap:anywhere}
+.note{background:color-mix(in srgb,var(--yel) 14%,var(--card));border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{min-height:56px;font-size:17px;width:100%}
+.acts .wide{grid-column:1/-1}
+.small{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.small .btn{min-height:46px}
+.box{margin-top:4px;padding:16px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.money{position:relative;margin-top:6px}
+.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--mute);pointer-events:none;font-size:20px}
+.money input{padding-left:32px;font-size:22px;font-weight:700;margin:0}
+.box label{font-size:16px}
+.sent{border:2px solid var(--grn)}
+.sent p{margin:0 0 12px;font-weight:600}
+.empty{padding:36px 18px;text-align:center;color:var(--mute);font-size:17px}
+.gate{max-width:440px;margin:6vh auto 0;text-align:center}
+.gate img{width:120px;border-radius:50%;margin:0 auto 16px;display:block}
+.gate p{margin:12px 0 22px;font-size:17px}
+.gate .btn{min-height:58px;font-size:18px;padding:0 26px}
+.flash{animation:flash 1.2s ease 3}
+@keyframes flash{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--yel) 45%,transparent)}}
+.period{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 16px}
+.period button{min-height:48px;border-radius:12px;border:2px solid #5a4536;background:transparent;color:var(--ink);font:700 15px "Work Sans",sans-serif;cursor:pointer}
+.period button[aria-pressed=true]{background:var(--yel);color:#1a0f08;border-color:var(--yel)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.kpi span{display:block;color:var(--mute);font-size:15px;font-weight:600}
+.kpi b{display:block;font:400 clamp(32px,8vw,44px)/1.1 Anton,sans-serif;margin-top:4px;white-space:nowrap}
+.kpi small{color:var(--mute);font-size:14px}
+.kpi small a{color:var(--yel);font-weight:700}
+.kpi.main{grid-column:1/-1;background:var(--yel);color:#1a0f08;border-color:var(--yel)}
+.kpi.main span,.kpi.main small{color:#3a2a10}
+.kpi.main b{font-size:clamp(44px,12vw,64px)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sbox h2{font-size:21px}
+.sbox p.mute{margin:-6px 0 12px;font-size:14px}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:15px}
+.r .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .track{height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.r .fill{height:100%;background:var(--yel);border-radius:6px;min-width:2px}
+.r .val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:3.5em}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:6px 0 8px;background:var(--bg)}
+.split div{display:grid;place-items:center;font-weight:700;font-size:14px;color:#1a0f08;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cust{list-style:none;margin:0;padding:0}
+.cust li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.cust li:first-child{border-top:0}
+.full{grid-column:1/-1}
+@media(max-width:640px){.sgrid{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,6em) minmax(0,1fr) max-content}}
+@media(min-width:900px){.wrap{max-width:1000px}.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}.kpi.main{grid-column:span 2}}
 </style>
 </head>
 <body>
-<header class="top"><img src="logo.jpg" alt=""><b>Olu orders</b><span id="who" class="mute" style="font-size:14px"></span><button class="btn o" id="alerts" hidden>Turn on alerts</button><button class="btn o" id="out" hidden>Sign out</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path fill="currentColor" d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></symbol>
+</svg>
+<header class="top"><img src="logo.jpg" alt=""><b>Olu Orders</b><button class="btn o" id="alerts" hidden>Turn on alerts</button><button class="btn o" id="out" hidden>Sign out</button></header>
 <main class="wrap" id="app"><p class="mute">Loading...</p></main>
+<nav class="tabbar" id="tabbar" aria-label="Sections" hidden>
+  <button id="tabOrders" aria-current="page"><svg aria-hidden="true"><use href="#i-list"/></svg>Orders<span class="badge" id="badge" hidden></span></button>
+  <button id="tabStats"><svg aria-hidden="true"><use href="#i-chart"/></svg>Stats</button>
+</nav>
 <script type="module">
 import { firebaseConfig, isConfigured, ADMIN_EMAILS, BUSINESS, FIREBASE_VERSION } from "./config.js";
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
-const fmtDate = (d, t) => d ? new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (t ? " " + fmtTime(t) : "") : "";
+const fmtDate = (d, t) => d ? new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (t ? " at " + fmtTime(t) : "") : "";
+const money = n => "$" + (Math.round((n || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: (n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const ago = ts => { if (!ts) return "just now"; const m = Math.round((Date.now() - ts.toMillis()) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : ts.toDate().toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 const smsHref = (phone, body) => `sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body)}`;
 const trackUrl = id => new URL(`track.html?id=${id}`, location.href).href;
+const itemsOf = o => (o.items || []).map(i => typeof i === "string" ? { name: i, qty: 1 } : i);
+const first = o => (o.name || "").split(" ")[0];
+const PAID = ["confirmed", "ready", "done"];
 
 if (!isConfigured) {
-  app.innerHTML = `<div class="gate"><h1>Almost ready</h1><p class="mute">The orders page turns on once the Firebase settings are added to config.js.</p></div>`;
+  app.innerHTML = `<div class="gate"><h1>Almost ready</h1><p class="mute">This page turns on once Firebase is connected in config.js.</p></div>`;
 } else {
   const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
   const { initializeApp } = await import(`${base}/firebase-app.js`);
@@ -58,155 +140,243 @@ if (!isConfigured) {
   const fb = initializeApp(firebaseConfig);
   const auth = A.getAuth(fb), db = F.getFirestore(fb);
 
-  const TABS = [["pending", "New"], ["confirmed", "Confirmed"], ["ready", "Ready / out"], ["done", "Done"], ["declined", "Declined"]];
-  const state = { tab: "pending", q: "", orders: [], open: {}, sent: {}, seen: null };
+  const STATUS = { pending: "New", confirmed: "Confirmed", ready: "On the way", done: "Done", declined: "Declined" };
+  const S = { view: "orders", filter: "pending", period: "30", orders: [], open: {}, sent: {}, seen: null, flash: null };
   let unsub = null;
 
-  const outBtn = document.getElementById("out"), who = document.getElementById("who"), alertBtn = document.getElementById("alerts");
+  const outBtn = document.getElementById("out"), alertBtn = document.getElementById("alerts"), tabbar = document.getElementById("tabbar");
+  const tabO = document.getElementById("tabOrders"), tabS = document.getElementById("tabStats");
   outBtn.onclick = () => A.signOut(auth);
-  if ("Notification" in window && Notification.permission === "default") alertBtn.hidden = false;
   alertBtn.onclick = async () => { try { await Notification.requestPermission(); } catch {} alertBtn.hidden = true; beep(); };
+  tabO.onclick = () => go("orders");
+  tabS.onclick = () => go("stats");
+  function go(v) {
+    S.view = v;
+    tabO.removeAttribute("aria-current"); tabS.removeAttribute("aria-current");
+    (v === "orders" ? tabO : tabS).setAttribute("aria-current", "page");
+    render(); window.scrollTo(0, 0);
+  }
 
   function gate(msg) {
-    app.innerHTML = `<div class="gate"><img src="logo.jpg" alt="" style="width:110px;border-radius:50%;margin:0 auto"><h1 style="margin-top:16px">Orders</h1><p class="mute">${msg}</p><button class="btn y" id="signin">Sign in with Google</button></div>`;
+    tabbar.hidden = true;
+    app.innerHTML = `<div class="gate"><img src="logo.jpg" alt="Olu Suya and Spice"><h1>Olu Orders</h1><p class="mute">${msg}</p><button class="btn y" id="signin">Sign in with Google</button></div>`;
     document.getElementById("signin").onclick = async () => {
-      const p = new A.GoogleAuthProvider();
-      try { await A.signInWithPopup(auth, p); } catch (e) { if (e.code !== "auth/popup-closed-by-user") A.signInWithRedirect(auth, p); }
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+      try { await A.signInWithPopup(auth, p); } catch (e) { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") A.signInWithRedirect(auth, p); }
     };
   }
 
   A.onAuthStateChanged(auth, user => {
     if (unsub) { unsub(); unsub = null; }
-    outBtn.hidden = !user; who.textContent = user ? user.email : "";
-    if (!user) return gate("Sign in to see and confirm orders.");
+    outBtn.hidden = !user;
+    if (!user) return gate("Sign in with your Google account to see your orders.");
     if (!ADMIN_EMAILS.map(e => e.toLowerCase()).includes((user.email || "").toLowerCase()))
-      return gate(`${esc(user.email)} isn't on the list of accounts allowed here. Sign out and use Olu's Google account.`);
-    const qy = F.query(F.collection(db, "orders"), F.orderBy("createdAt", "desc"), F.limit(300));
+      return gate(`${esc(user.email)} can't open this page. Tap Sign out, then sign in with Olu's Google account.`);
+    tabbar.hidden = false;
+    if ("Notification" in window && Notification.permission === "default") alertBtn.hidden = false;
+    const qy = F.query(F.collection(db, "orders"), F.orderBy("createdAt", "desc"), F.limit(2000));
     unsub = F.onSnapshot(qy, snap => {
-      const ids = snap.docs.map(d => d.id);
-      if (state.seen) {
-        const fresh = snap.docs.filter(d => !state.seen.has(d.id) && d.data().status === "pending");
-        if (fresh.length) alertNew(fresh.map(d => d.data()));
-        fresh.forEach(d => state.flash = d.id);
+      if (S.seen) {
+        const fresh = snap.docs.filter(d => !S.seen.has(d.id) && d.data().status === "pending");
+        if (fresh.length) { alertNew(fresh[0].data()); S.flash = fresh[0].id; }
       }
-      state.seen = new Set(ids);
-      state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      render();
+      S.seen = new Set(snap.docs.map(d => d.id));
+      S.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const typing = document.activeElement && app.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if (!typing) render(); else updateBadge();
     }, e => { app.innerHTML = `<div class="gate"><h1>Can't load orders</h1><p class="mute">${esc(e.message)}</p></div>`; });
   });
 
   function beep() {
-    try {
-      const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
-      o.connect(g); g.connect(c.destination); o.frequency.value = 880;
-      g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .6);
-      o.start(); o.stop(c.currentTime + .6);
-    } catch {}
+    try { const c = new AudioContext(); [0, .25].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880;
+      g.gain.setValueAtTime(.3, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t + .4); o.start(c.currentTime + t); o.stop(c.currentTime + t + .4); }); } catch {}
   }
-  function alertNew(list) {
+  function alertNew(o) {
     beep();
-    try { if (Notification.permission === "granted") new Notification(`New order from ${list[0].name}`, { body: (list[0].items || []).join(", ") || "Open to see details", icon: "logo.jpg" }); } catch {}
+    try { if (Notification.permission === "granted") new Notification(`New order from ${o.name}`, { body: itemsOf(o).map(i => `${i.qty} x ${i.name}`).join(", "), icon: "icon-192.png" }); } catch {}
   }
 
-  function card(o) {
-    const sent = state.sent[o.id], panel = state.open[o.id];
-    const items = o.items?.length ? o.items.join(", ") : "Not sure yet, wants suggestions";
-    const next = o.status === "confirmed" ? (o.method === "pickup" ? "Mark ready for pickup" : "Mark out for delivery") : o.status === "ready" ? "Mark done" : "";
-    return `<article class="card ${state.flash === o.id ? "new" : ""}" data-id="${esc(o.id)}">
-      <div class="o-head"><h3>${esc(o.name)}</h3><span class="pill s-${esc(o.status)}">${esc(TABS.find(t => t[0] === o.status)?.[1] || o.status)}</span>
-        <span class="o-meta">#${esc(o.id.slice(0, 6).toUpperCase())} · ${esc(ago(o.createdAt))}</span></div>
-      <dl>
-        <dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>
-        ${o.email ? `<dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd>` : ""}
-        <dt>Food</dt><dd>${esc(items)}</dd>
-        ${o.people ? `<dt>People</dt><dd>${esc(o.people)}</dd>` : ""}
-        ${o.date ? `<dt>When</dt><dd>${esc(fmtDate(o.date, o.time))}</dd>` : ""}
-        <dt>How</dt><dd>${o.method === "pickup" ? "Pickup" : "Uber delivery" + (o.address ? ": " + esc(o.address) : "")}</dd>
-        ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ""}
-        ${o.price ? `<dt>Total</dt><dd>${esc(o.price)}</dd>` : ""}
-        ${o.adminNote ? `<dt>Told them</dt><dd>${esc(o.adminNote)}</dd>` : ""}
-      </dl>
-      <div class="acts">
-        ${o.status === "pending" ? `<button class="btn g" data-act="openConfirm">Confirm</button><button class="btn r" data-act="openDecline">Decline</button>` : ""}
-        ${next ? `<button class="btn y" data-act="advance">${next}</button>` : ""}
-        ${o.status !== "pending" ? `<button class="btn o" data-act="reopen">Move back to New</button>` : ""}
-        <a class="btn o" href="${esc(smsHref(o.phone, `Hi ${o.name.split(" ")[0]}, this is Olu from Olu Suya and Spice about your order.`))}">Text</a>
-      </div>
-      ${panel === "confirm" ? `<div class="panel">
-        <div class="row2"><label>Total price<input id="pr-${esc(o.id)}" placeholder="e.g. $180" value="${esc(o.price)}"></label>
-        <label>Message to customer<input id="ms-${esc(o.id)}" value="${esc(`Your order is confirmed${o.date ? " for " + fmtDate(o.date, o.time) : ""}. Thank you!`)}"></label></div>
-        <div class="acts"><button class="btn g" data-act="confirm">Confirm order</button><button class="btn o" data-act="close">Cancel</button></div></div>` : ""}
-      ${panel === "decline" ? `<div class="panel">
-        <label>Reason (the customer sees this)<input id="ms-${esc(o.id)}" value="Sorry, I can't fill this order for that date."></label>
-        <div class="acts"><button class="btn r" data-act="decline">Decline order</button><button class="btn o" data-act="close">Cancel</button></div></div>` : ""}
-      ${sent ? `<div class="sent"><p>Saved. Send the update so they know:</p><div class="acts">
-        <a class="btn y" href="${esc(smsHref(o.phone, sent))}">Text ${esc(o.name.split(" ")[0])}</a>
+  /* ---------- orders ---------- */
+  function ticket(o) {
+    const panel = S.open[o.id], sent = S.sent[o.id], its = itemsOf(o), id = esc(o.id);
+    const nextLbl = o.status === "confirmed" ? (o.method === "pickup" ? "Ready for pickup" : "Out for delivery") : o.status === "ready" ? "Mark done" : "";
+    let body;
+    if (sent) body = `<div class="box sent" role="status"><p>Saved! Now let ${esc(first(o))} know:</p><div class="acts">
+        <a class="btn y wide" href="${esc(smsHref(o.phone, sent))}">Text ${esc(first(o))}</a>
         ${o.email ? `<a class="btn o" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Your Olu Suya and Spice order")}&body=${encodeURIComponent(sent)}">Email</a>` : ""}
-        <button class="btn o" data-act="copy">Copy message</button><button class="btn o" data-act="dismiss">Done</button></div></div>` : ""}
+        <button class="btn o ${o.email ? "" : "wide"}" data-act="dismiss">Close</button></div></div>`;
+    else if (panel === "confirm") body = `<div class="box">
+        <label for="pr-${id}">Total price</label>
+        <div class="money"><span aria-hidden="true">$</span><input id="pr-${id}" inputmode="decimal" placeholder="0" value="${typeof o.total === "number" ? esc(o.total) : ""}" aria-describedby="prh-${id}"></div>
+        <p class="mute" id="prh-${id}" style="font-size:14px;margin:6px 0 14px">This goes into your money stats.</p>
+        <label for="ms-${id}">Message to ${esc(first(o))}<textarea id="ms-${id}">${esc(o.status === "pending" ? `Your order is confirmed${o.date ? " for " + fmtDate(o.date, o.time) : ""}. Thank you!` : "Here is your updated total.")}</textarea></label>
+        <div class="acts"><button class="btn g" data-act="confirm">${o.status === "pending" ? "Confirm order" : "Save price"}</button><button class="btn o" data-act="close">Cancel</button></div></div>`;
+    else if (panel === "decline") body = `<div class="box">
+        <label for="ms-${id}">Tell ${esc(first(o))} why<textarea id="ms-${id}">Sorry, I can't take this order for that day.</textarea></label>
+        <div class="acts"><button class="btn r" data-act="decline">Decline order</button><button class="btn o" data-act="close">Cancel</button></div></div>`;
+    else body = `<div class="acts">
+        ${o.status === "pending" ? `<button class="btn g" data-act="openConfirm">Confirm</button><button class="btn r" data-act="openDecline">Decline</button>` : ""}
+        ${nextLbl ? `<button class="btn y wide" data-act="advance">${nextLbl}</button>` : ""}
+      </div>
+      <div class="small">
+        <a class="btn o" href="tel:${esc(o.phone)}">Call</a>
+        <a class="btn o" href="${esc(smsHref(o.phone, `Hi ${first(o)}, this is Olu from Olu Suya and Spice about your order.`))}">Text</a>
+        ${o.status === "confirmed" || o.status === "ready" ? `<button class="btn o" data-act="openConfirm">Change price</button>` : ""}
+        ${o.status !== "pending" ? `<button class="btn o" data-act="reopen">Move back to New</button>` : ""}
+      </div>`;
+    return `<article class="ticket ${o.status === "pending" ? "pending" : ""} ${S.flash === o.id ? "flash" : ""}" data-id="${id}" aria-label="Order from ${esc(o.name)}">
+      <div class="t-head"><h3>${esc(o.name)}</h3><span class="pill s-${esc(o.status)}">${esc(STATUS[o.status] || o.status)}</span></div>
+      <p class="t-meta">Order #${esc(o.id.slice(0, 6).toUpperCase())} · ${esc(ago(o.createdAt))}</p>
+      <ul class="food" aria-label="Food">${its.length ? its.map(i => `<li><span class="q">${esc(i.qty)} &times;</span><span>${esc(i.name)}</span></li>`).join("") : "<li>No dishes picked</li>"}</ul>
+      <dl class="facts">
+        <dt>When</dt><dd>${o.date ? `<b>${esc(fmtDate(o.date, o.time))}</b>` : "As soon as possible"}</dd>
+        <dt>How</dt><dd>${o.method === "pickup" ? "Pickup" : "Uber delivery to " + esc(o.address)}</dd>
+        ${o.people ? `<dt>People</dt><dd>${esc(o.people)}</dd>` : ""}
+        <dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>
+        ${o.email ? `<dt>Email</dt><dd>${esc(o.email)}</dd>` : ""}
+        ${typeof o.total === "number" ? `<dt>Total</dt><dd><b>${esc(money(o.total))}</b></dd>` : ""}
+      </dl>
+      ${o.notes ? `<p class="note"><b>Notes:</b> ${esc(o.notes)}</p>` : ""}
+      ${body}
     </article>`;
   }
 
+  function renderOrders() {
+    const counts = Object.fromEntries(Object.keys(STATUS).map(k => [k, S.orders.filter(o => o.status === k).length]));
+    const list = S.orders.filter(o => o.status === S.filter);
+    if (["pending", "confirmed", "ready"].includes(S.filter))
+      list.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.time || "").localeCompare(b.time || ""));
+    const emptyMsg = { pending: "No new orders. When one comes in, you'll hear a chime and it shows up here.", confirmed: "No confirmed orders waiting.", ready: "Nothing out for delivery right now.", done: "No finished orders yet.", declined: "No declined orders." }[S.filter];
+    return `<h1>Orders</h1>
+      <div class="filters" role="group" aria-label="Show orders">${Object.entries(STATUS).map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${l}<span class="n">${counts[k]}</span></button>`).join("")}</div>
+      <div class="list">${list.length ? list.map(ticket).join("") : `<div class="ticket empty">${emptyMsg}</div>`}</div>`;
+  }
+
+  /* ---------- stats ---------- */
+  function renderStats() {
+    const days = S.period === "all" ? Infinity : Number(S.period);
+    const start = days === Infinity ? 0 : (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (days - 1)); return d.getTime(); })();
+    const inP = S.orders.filter(o => o.createdAt && o.createdAt.toMillis() >= start);
+    const live = inP.filter(o => o.status !== "declined");
+    const paid = inP.filter(o => PAID.includes(o.status));
+    const sum = paid.reduce((a, o) => a + (typeof o.total === "number" ? o.total : 0), 0);
+    const priced = paid.filter(o => typeof o.total === "number" && o.total > 0);
+    const avg = priced.length ? sum / priced.length : 0;
+    const itemsSold = live.reduce((a, o) => a + itemsOf(o).reduce((x, i) => x + (Number(i.qty) || 0), 0), 0);
+    const waiting = S.orders.filter(o => o.status === "pending").length;
+    const unpriced = paid.length - priced.length;
+    const declined = inP.length - live.length;
+
+    const buckets = [];
+    if (days <= 31) {
+      for (let i = Math.min(days, 14) - 1; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); buckets.push({ k: d.toDateString(), l: d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric" }), v: 0 }); }
+      paid.forEach(o => { const b = buckets.find(b => b.k === o.createdAt.toDate().toDateString()); if (b) b.v += o.total || 0; });
+    } else {
+      for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); buckets.push({ k: d.getFullYear() + "-" + d.getMonth(), l: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }), v: 0 }); }
+      paid.forEach(o => { const d = o.createdAt.toDate(); const b = buckets.find(b => b.k === d.getFullYear() + "-" + d.getMonth()); if (b) b.v += o.total || 0; });
+    }
+    const dish = {}; live.forEach(o => itemsOf(o).forEach(i => dish[i.name] = (dish[i.name] || 0) + (Number(i.qty) || 0)));
+    const top = Object.entries(dish).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(l => ({ l, v: 0 }));
+    live.forEach(o => { const d = o.date ? new Date(o.date + "T12:00") : o.createdAt.toDate(); wd[d.getDay()].v++; });
+    const del = live.filter(o => o.method !== "pickup").length, pick = live.length - del;
+    const party = live.filter(o => (o.people || 0) >= 20), partyMoney = party.reduce((a, o) => a + (PAID.includes(o.status) ? o.total || 0 : 0), 0);
+    const cust = {}; inP.forEach(o => { const k = (o.phone || "").replace(/\D/g, "").slice(-10); if (!k) return; const c = cust[k] ||= { name: o.name, n: 0, m: 0 }; c.n++; if (PAID.includes(o.status)) c.m += o.total || 0; });
+    const custs = Object.values(cust), repeat = custs.filter(c => c.n > 1).length;
+    const topCust = custs.sort((a, b) => b.m - a.m || b.n - a.n).slice(0, 5);
+
+    const rows = (arr, fmt) => { const max = Math.max(1, ...arr.map(r => r.v)); return `<div class="rows">${arr.map(r => `<div class="r"><span class="lbl">${esc(r.l)}</span><div class="track" aria-hidden="true"><div class="fill" style="width:${(r.v / max * 100).toFixed(1)}%"></div></div><span class="val">${esc(fmt(r.v))}</span></div>`).join("")}</div>`; };
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const label = { "1": "today", "7": "in the last 7 days", "30": "in the last 30 days", all: "all time" }[S.period];
+
+    return `<h1>Stats</h1>
+      <div class="period" role="group" aria-label="Time period">${[["1", "Today"], ["7", "7 days"], ["30", "30 days"], ["all", "All time"]].map(([k, l]) => `<button data-period="${k}" aria-pressed="${S.period === k}">${l}</button>`).join("")}</div>
+      <div class="kpis">
+        <div class="kpi main"><span>Money in ${esc(label)}</span><b>${esc(money(sum))}</b><small>From ${paid.length} confirmed ${paid.length === 1 ? "order" : "orders"}${unpriced ? ` (${unpriced} with no price yet)` : ""}</small></div>
+        <div class="kpi"><span>Orders</span><b>${live.length}</b><small>${declined ? `${declined} declined` : "none declined"}</small></div>
+        <div class="kpi"><span>Average order</span><b>${esc(money(avg))}</b><small>per confirmed order</small></div>
+        <div class="kpi"><span>Items ordered</span><b>${itemsSold}</b><small>plates, trays and sticks</small></div>
+        <div class="kpi"><span>Waiting for you</span><b>${waiting}</b><small>${waiting ? `<a href="#" data-goto="pending">Go confirm them</a>` : "all caught up"}</small></div>
+      </div>
+      ${S.orders.length ? `<div class="sgrid">
+        <section class="sbox full"><h2>Money by ${days <= 31 ? "day" : "month"}</h2>${rows(buckets, money)}</section>
+        <section class="sbox"><h2>Best sellers</h2><p class="mute">How many of each were ordered</p>${top.length ? rows(top.map(([l, v]) => ({ l, v })), v => v) : `<p class="mute">No orders in this period.</p>`}</section>
+        <section class="sbox"><h2>Busiest days</h2><p class="mute">By the day the food was needed</p>${rows(wd, v => v)}</section>
+        <section class="sbox"><h2>Delivery or pickup</h2>
+          <div class="split" role="img" aria-label="${pct(del, live.length)}% Uber delivery, ${pct(pick, live.length)}% pickup">${live.length ? `<div style="width:${pct(del, live.length)}%;background:var(--yel)">${pct(del, live.length) >= 15 ? pct(del, live.length) + "%" : ""}</div><div style="width:${pct(pick, live.length)}%;background:#4aa3ff">${pct(pick, live.length) >= 15 ? pct(pick, live.length) + "%" : ""}</div>` : ""}</div>
+          <div class="legend"><span><i style="background:var(--yel)"></i>Uber delivery: ${del}</span><span><i style="background:#4aa3ff"></i>Pickup: ${pick}</span></div></section>
+        <section class="sbox"><h2>Parties and church</h2><p class="mute">Orders for 20 or more people</p>
+          <div class="kpi" style="padding:0;border:0;background:none"><b>${party.length}</b><small>${party.length ? `${esc(money(partyMoney))} in, ${pct(partyMoney, sum)}% of all money` : "none in this period"}</small></div></section>
+        <section class="sbox full"><h2>Top customers</h2><p class="mute">${repeat} ${repeat === 1 ? "customer has" : "customers have"} ordered more than once</p>
+          ${topCust.length ? `<ul class="cust">${topCust.map(c => `<li><span>${esc(c.name)}</span><span>${c.n} ${c.n === 1 ? "order" : "orders"} · <b>${esc(money(c.m))}</b></span></li>`).join("")}</ul>` : `<p class="mute">No customers in this period.</p>`}</section>
+      </div>` : `<div class="ticket empty">Stats show up here after the first orders come in.</div>`}`;
+  }
+
+  function updateBadge() {
+    const n = S.orders.filter(o => o.status === "pending").length, badge = document.getElementById("badge");
+    badge.hidden = !n; badge.textContent = n; badge.setAttribute("aria-label", `${n} new`);
+    document.title = n ? `(${n}) Olu Orders` : "Olu Orders";
+  }
   function render() {
-    const counts = Object.fromEntries(TABS.map(([k]) => [k, state.orders.filter(o => o.status === k).length]));
-    const q = state.q.toLowerCase();
-    const list = state.orders.filter(o => o.status === state.tab && (!q || `${o.name} ${o.phone} ${o.id}`.toLowerCase().includes(q)));
-    if (state.tab === "pending" || state.tab === "confirmed") list.sort((a, b) => (a.date || "9") .localeCompare(b.date || "9") || (a.time || "").localeCompare(b.time || ""));
-    const active = document.activeElement?.id;
-    app.innerHTML = `<div class="bar"><h1>Orders</h1><span class="mute">${counts.pending} new · ${counts.confirmed} confirmed</span></div>
-      <div class="tabs" role="toolbar">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${state.tab === k}">${l}<span class="n">${counts[k]}</span></button>`).join("")}</div>
-      <input id="q" type="search" placeholder="Search name, phone or order #" value="${esc(state.q)}">
-      <div class="list">${list.length ? list.map(card).join("") : `<div class="card empty">${state.q ? "No matching orders." : state.tab === "pending" ? "No new orders right now. New ones show up here with a chime." : "Nothing here yet."}</div>`}</div>`;
-    document.title = counts.pending ? `(${counts.pending}) Olu orders` : "Olu orders";
-    if (active === "q") { const i = document.getElementById("q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
-    state.flash = null;
+    updateBadge();
+    app.innerHTML = S.view === "stats" ? renderStats() : renderOrders();
+    S.flash = null;
   }
 
   async function setStatus(o, status, extra = {}) {
-    const msg = extra.message ?? "";
-    const b = F.writeBatch(db);
-    b.update(F.doc(db, "orders", o.id), { status, updatedAt: F.serverTimestamp(), ...(extra.price !== undefined ? { price: extra.price } : {}), ...(msg ? { adminNote: msg } : {}) });
-    b.update(F.doc(db, "status", o.id), { status, updatedAt: F.serverTimestamp(), ...(extra.price !== undefined ? { price: extra.price } : {}), ...(msg ? { message: msg } : {}) });
+    const b = F.writeBatch(db), now = F.serverTimestamp();
+    const ord = { status, updatedAt: now }, pub = { status, updatedAt: now };
+    if (extra.total !== undefined) { ord.total = extra.total; ord.price = extra.total === null ? "" : money(extra.total); pub.price = ord.price; }
+    if (extra.message) { ord.adminNote = extra.message; pub.message = extra.message; }
+    b.update(F.doc(db, "orders", o.id), ord);
+    b.update(F.doc(db, "status", o.id), pub);
     await b.commit();
   }
 
-  app.addEventListener("input", e => { if (e.target.id === "q") { state.q = e.target.value; render(); } });
   app.addEventListener("click", async e => {
-    const tab = e.target.closest("[data-tab]");
-    if (tab) { state.tab = tab.dataset.tab; render(); return; }
+    const fl = e.target.closest("[data-filter]"); if (fl) { S.filter = fl.dataset.filter; render(); return; }
+    const pd = e.target.closest("[data-period]"); if (pd) { S.period = pd.dataset.period; render(); return; }
+    const gt = e.target.closest("[data-goto]"); if (gt) { e.preventDefault(); S.filter = gt.dataset.goto; go("orders"); return; }
     const btn = e.target.closest("[data-act]"); if (!btn) return;
-    const id = btn.closest("[data-id]").dataset.id, o = state.orders.find(x => x.id === id), act = btn.dataset.act;
-    const first = o.name.split(" ")[0], link = trackUrl(o.id);
+    const card = btn.closest("[data-id]"), id = card.dataset.id, o = S.orders.find(x => x.id === id), act = btn.dataset.act;
     const val = k => document.getElementById(`${k}-${id}`)?.value.trim() || "";
+    const focusIn = sel => requestAnimationFrame(() => document.querySelector(`[data-id="${CSS.escape(id)}"] ${sel}`)?.focus());
     try {
-      if (act === "openConfirm") state.open[id] = "confirm";
-      else if (act === "openDecline") state.open[id] = "decline";
-      else if (act === "close") delete state.open[id];
-      else if (act === "dismiss") delete state.sent[id];
-      else if (act === "copy") { try { await navigator.clipboard.writeText(state.sent[id]); btn.textContent = "Copied"; } catch { btn.textContent = "Copy failed"; } return; }
-      else {
-        btn.disabled = true;
-        if (act === "confirm") {
-          const price = val("pr"), m = val("ms");
-          await setStatus(o, "confirmed", { price, message: m }); state.tab = "confirmed";
-          state.sent[id] = `Hi ${first}, ${m}${price ? " Total: " + price + "." : ""} Track your order here: ${link} - Olu Suya and Spice`;
-        } else if (act === "decline") {
-          const m = val("ms");
-          await setStatus(o, "declined", { message: m }); state.tab = "declined";
-          state.sent[id] = `Hi ${first}, ${m} Please call or text ${BUSINESS.phoneDisplay} and we'll work something out. - Olu Suya and Spice`;
-        } else if (act === "advance") {
-          const to = o.status === "confirmed" ? "ready" : "done";
-          const m = to === "ready" ? (o.method === "pickup" ? "Your order is ready for pickup!" : "Your order is on the way with Uber!") : "Thank you for patronizing Olu Suya and Spice. Please come again!";
-          await setStatus(o, to, { message: m }); state.tab = to;
-          state.sent[id] = `Hi ${first}, ${m}${to === "ready" ? " " + link : ""} - Olu Suya and Spice`;
-        } else if (act === "reopen") {
-          await setStatus(o, "pending", { message: "Olu is reviewing your order." }); state.tab = "pending";
-        }
-        delete state.open[id];
+      if (act === "openConfirm") { S.open[id] = "confirm"; render(); focusIn("input"); return; }
+      if (act === "openDecline") { S.open[id] = "decline"; render(); focusIn("textarea"); return; }
+      if (act === "close" || act === "dismiss") { delete S.open[id]; delete S.sent[id]; render(); return; }
+      btn.disabled = true; btn.textContent = "Saving...";
+      const link = trackUrl(id);
+      if (act === "confirm") {
+        const raw = val("pr").replace(/[^0-9.]/g, ""), total = raw ? Math.round(parseFloat(raw) * 100) / 100 : null, m = val("ms");
+        if (raw && !(total >= 0)) throw new Error("Type the price as a number, like 180");
+        const wasPending = o.status === "pending";
+        await setStatus(o, wasPending ? "confirmed" : o.status, { total, message: m });
+        S.sent[id] = `Hi ${first(o)}, ${m}${total ? ` Total: ${money(total)}.` : ""} Track your order: ${link} - Olu Suya and Spice`;
+        if (wasPending) S.filter = "confirmed";
+      } else if (act === "decline") {
+        const m = val("ms");
+        await setStatus(o, "declined", { message: m });
+        S.sent[id] = `Hi ${first(o)}, ${m} Please call or text ${BUSINESS.phoneDisplay} and we'll work something out. - Olu Suya and Spice`;
+        S.filter = "declined";
+      } else if (act === "advance") {
+        const to = o.status === "confirmed" ? "ready" : "done";
+        const m = to === "ready" ? (o.method === "pickup" ? "Your order is ready for pickup!" : "Your order is on the way with Uber!") : "Thank you for patronizing Olu Suya and Spice. Please come again!";
+        await setStatus(o, to, { message: m });
+        S.sent[id] = `Hi ${first(o)}, ${m}${to === "ready" ? " " + link : ""} - Olu Suya and Spice`;
+        S.filter = to;
+      } else if (act === "reopen") {
+        await setStatus(o, "pending", { message: "Olu is looking at your order again." });
+        S.filter = "pending";
       }
+      delete S.open[id];
       render();
-    } catch (ex) { btn.disabled = false; alertBox(ex.message); }
+      requestAnimationFrame(() => { const t = document.querySelector(`[data-id="${CSS.escape(id)}"]`); t?.scrollIntoView({ block: "start" }); t?.querySelector(".sent a")?.focus(); });
+    } catch (ex) {
+      btn.disabled = false; btn.textContent = "Try again";
+      const p = document.createElement("p"); p.className = "note"; p.setAttribute("role", "alert"); p.textContent = "Couldn't save: " + ex.message; card.append(p);
+    }
   });
-  function alertBox(m) { const d = document.createElement("p"); d.className = "card"; d.style.borderColor = "var(--red)"; d.textContent = "Couldn't save: " + m; app.prepend(d); }
 }
 </script>
 </body>

@@ -1,18 +1,19 @@
 // Settings for the Olu Suya and Spice site.
 // Paste the Firebase web config here (Firebase console > Project settings > Your apps > Web app).
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCOZPiMCy-xDDS9gEKI7RbMfQxxynWiZTg",
+  authDomain: "olu-suya-and-spice.firebaseapp.com",
+  projectId: "olu-suya-and-spice",
+  storageBucket: "olu-suya-and-spice.firebasestorage.app",
+  messagingSenderId: "506198821091",
+  appId: "1:506198821091:web:483820f08f4105d0235dd6"
 };
 
 // Google accounts allowed into the orders page (admin.html).
 // Keep this list the same as the one in firestore.rules.
 export const ADMIN_EMAILS = [
-  "owolabi.oluwatoyin72@gmail.com"
+  "owolabi.oluwatoyin72@gmail.com",
+  "jolugbenga0717@gmail.com"
 ];
 
 // Optional: free Web3Forms key (web3forms.com) to email Olu every new order,

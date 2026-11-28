@@ -1,0 +1,14 @@
+{
+  "name": "Olu Orders",
+  "short_name": "Olu Orders",
+  "description": "Orders and sales for Olu Suya and Spice",
+  "start_url": "admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120c09",
+  "theme_color": "#120c09",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
